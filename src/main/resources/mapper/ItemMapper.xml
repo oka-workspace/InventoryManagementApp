@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.inventory.repository.ItemMapper">
+<!-- resultMapでitemsの列とItemのフィールドを対応づける -->
+	<resultMap id="ItemResult" type="com.example.inventory.entity.Item">
+		<id property="id" column="id"></id>
+		<result property="name" column="name"></result>
+		<result property="stock" column="stock"></result>
+		<result property="location" column="location"></result>
+		<result property="note" column="note"></result>
+		<result property="createdAt" column="created_at"></result>
+		<result property="updatedAt" column="updated_at"></result>
+	</resultMap>
+
+<!-- selectタグ (id="selectByCondition") -->
+	<select id="selectByCondition" resultMap="ItemResult">
+		SELECT id, name, stock, location, note, created_at, updated_at
+		FROM items
+		<where>
+			<if test="keyword != null and keyword != ''">
+				AND (name LIKE CONCAT('%', #{keyword}, '%')
+				     OR location LIKE CONCAT('%', #{keyword}, '%'))
+			</if>
+			<if test="lowStockOnly != null and lowStockOnly == true">
+				AND stock &lt;= 3
+			</if>
+		</where>
+		ORDER BY stock ASC, id ASC
+	</select>
+
+<!-- selectタグ (id="selectById") -->
+	<select id="selectById" resultMap="ItemResult">
+		SELECT id, name, stock, location, note, created_at, updated_at
+		FROM items
+		WHERE id = #{id}
+	</select>
+
+<!-- insertタグ (id="insert") -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO items (name, stock, location, note)
+		VALUES (#{name}, #{stock}, #{location}, #{note})
+	</insert>
+
+<!-- updateタグ (id="update") -->
+	<update id="update">
+		UPDATE	items 
+		SET		name = #{name},
+				location = #{location},
+				note = #{note},
+				updated_at = CURRENT_TIMESTAMP
+		WHERE	id = #{id}
+	</update>
+
+<!-- updateタグ (id="updateStock") -->
+	<update id="updateStock">
+		UPDATE	items 
+		SET		stock = #{newStock},
+				updated_at = CURRENT_TIMESTAMP
+		WHERE	id = #{id}
+	</update>
+
+<!-- deleteタグ (id="delete") -->
+	<delete id="delete">
+		DELETE FROM items
+		WHERE id = #{id}
+	</delete>
+	
+</mapper>

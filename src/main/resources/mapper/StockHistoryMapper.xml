@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.inventory.repository.StockHistoryMapper">
+<!-- resultMapでstock_historiesの列とStockHistoryのフィールドを対応づける -->
+	<resultMap id="StockHistoriesResult" type="com.example.inventory.entity.StockHistory">
+		<id property="id" column="id"/>
+		<result property="itemId" column="item_id"/>
+		<result property="changeType" column="change_type"/>
+		<result property="quantity" column="quantity"/>
+		<result property="reason" column="reason"/>
+		<result property="operatedAt" column="operated_at"/>
+	</resultMap>
+
+<!-- insert タグ (id="insert") -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO stock_histories (item_id, change_type, quantity, reason)
+		VALUES (#{itemId}, #{changeType}, #{quantity}, #{reason})
+	</insert>
+
+<!-- select タグ (id="selectByItemId") -->
+	<select id="selectByItemId" resultMap="StockHistoriesResult">
+		SELECT id, item_id, change_type, quantity, reason, operated_at
+		FROM stock_histories
+		WHERE item_id = #{itemId}
+		ORDER BY operated_at DESC, id DESC
+	</select>
+</mapper>
