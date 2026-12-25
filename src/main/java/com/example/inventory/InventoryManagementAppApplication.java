@@ -1,165 +1,143 @@
 package com.example.inventory;
 
+import java.util.List;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import com.example.inventory.entity.Item;
+import com.example.inventory.entity.StockHistory;
+import com.example.inventory.service.ItemService;
+import com.example.inventory.service.ItemServiceImpl;
 
 @SpringBootApplication
 public class InventoryManagementAppApplication {
 
-	/*
-		// DI
-		private final ItemMapper itemMapper;
-		private final StockHistoryMapper stockHistoryMapper;
-	
-		// 【コンストラクタ】ItemMapper と StockHistoryMapper を受け取ってフィールドへ代入する
-		public InventoryManagementAppApplication(ItemMapper itemMapper,
-				StockHistoryMapper stockHistoryMapper) {
-			this.itemMapper = itemMapper;
-			this.stockHistoryMapper = stockHistoryMapper;
-		}
-	*/
+	private final ItemServiceImpl itemServiceImpl;
+	// DI
+	private final ItemService service;
+
+	// コンストラクタ
+	public InventoryManagementAppApplication(ItemService service, ItemServiceImpl itemServiceImpl) {
+		this.service = service;
+		this.itemServiceImpl = itemServiceImpl;
+	}
 
 	public static void main(String[] args) {
 		SpringApplication.run(InventoryManagementAppApplication.class, args)
-		//				.getBean(InventoryManagementAppApplication.class).exe()
-		;
+				.getBean(InventoryManagementAppApplication.class).exe();
 	}
 
-	/* =========================================================================================	
-		疎通確認メソッド
-		
-		private void exe() {
-			//疎通確認テスト開始を出力
-			System.out.println("==== Mapper疎通確認テスト開始 ====");
-			
-			 // 1, 新規登録
-			 
-			Item item = new Item();
-			item.setName("テスト");
-			item.setStock(200);
-			item.setLocation("テスト");
-			item.setNote("テスト");
-			itemMapper.insert(item);
-			//登録完了と採番IDを出力
-			System.out.println("☆=== 登録完了 ===☆");
-			System.out.println("採番されたID：" + item.getId());
-			
-			
-			
-			  //2, 指定IDで1件取得（itemMapper.selectById(Integer)）
-			 
-			System.out.println("☆=== 指定IDで1件検索 ===☆");
-			Item selectedItem = itemMapper.selectById(item.getId());
-			System.out.println(selectedItem);
-			//取得したItemのid・name・stockを出力
-			System.out.println("取得したItemのid：" + selectedItem.getId());
-			System.out.println("取得したItemのname：" + selectedItem.getName());
-			System.out.println("取得したItemのstock：" + selectedItem.getStock());
-			
-			
-			
-			 // 3, 条件検索（itemMapper.selectByCondition(String, Boolean)）
-			
-			System.out.println("☆=== 条件検索 ===☆");
-			// パターンA：キーワード検索（在庫少フィルタはOFF＝false）
-			List<Item> keywordItem = itemMapper.selectByCondition("テスト", false);
-			// [println] キーワード検索のヒット件数と、各Itemのid・name・stockを出力する
-			System.out.println("キーワード検索の件数：" + keywordItem.size());
-			for (Item target : keywordItem) {
-				System.out.println("id：" + target.getId() + ", name：" 
-						+ target.getName() + ", stock：" + target.getStock());
-			}
-			
-			// パターンB：在庫少フィルタ（キーワード指定＝null、lowStockOnly=true）
-			List<Item> lowStockItem = itemMapper.selectByCondition(null, true);
-			// [println] 在庫少フィルタのヒット件数と、stock=200のテスト品が混ざっていないか確認する
-			System.out.println("在庫少フィルターの件数：" + lowStockItem.size());
-			for (Item target : lowStockItem) {
-				System.out.println("id：" + target.getId() + ", name：" 
-						+ target.getName() + ", stock：" + target.getStock());
-			}
-			
-			// パターンC：条件なし（両方nullで全件取得できるか確認）
-			List<Item> allItem = itemMapper.selectByCondition(null, null);
-			// [println] 条件なし検索の件数だけ出力する
-			System.out.println("条件なし検索の件数：" + allItem.size());
-			
-			
-			
-			 // 4, 更新（itemMapper.update(Item) / updateStock(Integer, Integer)
-			
-			System.out.println("☆=== 基本情報更新 ===☆");
-			// [update] 名前・場所・備考などを変えたItemを渡し、再取得して反映を確認する
-			Item updateItem = new Item();
-			updateItem.setId(item.getId());
-			updateItem.setName("基本情報更新テスト");
-			updateItem.setLocation("基本情報更新テスト");
-			updateItem.setNote("基本情報更新テスト");
-			itemMapper.update(updateItem);
-			
-			// 基本情報更新後に再取得して確認する
-			Item afterUpdate = itemMapper.selectById(item.getId());
-			System.out.println("基本情報更新後：name = " + afterUpdate.getName() + 
-					", location = " + afterUpdate.getLocation() + ", stock = " + afterUpdate.getStock()
-					+ ", note = " + afterUpdate.getNote());
-			
-			System.out.println("☆=== 在庫数更新 ===☆");
-			// [updateStock] 対象IDと新しい在庫数を渡し、再取得して反映を確認する
-			itemMapper.updateStock(item.getId(), 2000);
-			// 在庫数更新後に再取得して確認する（name・location・stock をまとめて出す）
-			Item afterUpStock = itemMapper.selectById(item.getId());	
-			System.out.println("在庫数更新後：name = " + afterUpStock.getName() + 
-					", location = " + afterUpStock.getLocation() + ", stock = " + afterUpStock.getStock());
-			
-			
-			  //5, 履歴の登録と確認（stockHistoryMapper.insert / selectByItemId）
-			 
-			System.out.println("☆=== 履歴確認 ===☆");
-			// [insert] テスト用ItemのIDを紐づけた履歴を1件登録
-			StockHistory history1 = new StockHistory();
-			history1.setItemId(item.getId());
-			history1.setChangeType("テスト入出庫");
-			history1.setQuantity(100);
-			history1.setReason("履歴テスト1件目");
-			stockHistoryMapper.insert(history1);
-			//追加した履歴IDの出力
-			System.out.println("追加した履歴(1件目)のID：" + history1.getId());
-			
-			// 【並び順確認用】[insert] テスト用ItemのIDを紐づけた履歴を1件登録
-			StockHistory history2 = new StockHistory();
-			history2.setItemId(item.getId());
-			history2.setChangeType("テスト入出庫2");
-			history2.setQuantity(50);
-			history2.setReason("履歴テスト2件目");
-			stockHistoryMapper.insert(history2);
-			//追加した履歴IDの出力
-			System.out.println("追加した履歴(2件目)のID：" + history2.getId());
-			
-			// [selectByItemId] 対象IDの履歴一覧を取得
-			List<StockHistory> histories = stockHistoryMapper.selectByItemId(item.getId());
-			// 一覧の件数を出力
-			System.out.println("取得履歴件数：" + histories.size());
-			// 取得した一覧（最新と最古の並び順確認）を出力
-			if (!histories.isEmpty()) {
-				StockHistory first = histories.get(0);
-				StockHistory last = histories.get(histories.size() - 1);
-				System.out.println("先頭(最新想定) -> id=" + first.getId() + ", operatedAt=" + first.getOperatedAt());
-				System.out.println("末尾(最古想定) -> id=" + last.getId() + ", operatedAt=" + last.getOperatedAt());
-			}
-			
-			
-			//6, 削除（itemMapper.delete(Integer) は void）：テスト用Itemを削除する
-			System.out.println("☆=== 削除 ===☆");
-			// [delete] テスト用ItemのIDを渡して削除を実行する
-			itemMapper.delete(item.getId());
-			// 削除実行ログと、selectByIdでnullになるかの確認
-			System.out.println("削除実行済み：itemId=" + item.getId());
-			Item deletedItem = itemMapper.selectById(item.getId());
-			System.out.println("削除後の再取得結果（nullならOK）：" + deletedItem);
-			
-			//疎通確認テスト終了を出力
-			System.out.println("==== Mapper疎通確認テスト終了 ====");
+	/*
+	 * Service層の疎通確認テスト
+	 */
+
+	public void exe() {
+
+		//=== 一覧・条件検索(2パターン) ===
+		//全件検索
+		List<Item> allItems = service.findByCondition(null, false);
+		//出力
+		System.out.println("全ての件数：" + allItems.size());
+
+		//在庫フィルタあり検索
+		List<Item> lowStockItems = service.findByCondition(null, true);
+		//出力
+		System.out.println("在庫少の件数：" + lowStockItems.size());
+
+		//=== 詳細取得(id = 1)null判定もする。===
+		Item item = service.findByIdItem(1);
+		//出力
+		System.out.println("[ID 1]：" + (item != null ? item.getName() + " / stock=" + item.getStock() : "該当なし"));
+
+		//=== 履歴一覧取得 ===
+		List<StockHistory> histories = service.findHistoriesByItemId(1);
+		//出力
+		System.out.println("[ID=1 履歴件数] " + histories.size());
+		for (StockHistory h : histories) {
+			System.out.println("  - " + h.getChangeType() + " " + h.getQuantity() + " (" + h.getReason() + ")");
 		}
-	*/
+
+		// === 在庫数更新＋履歴登録 ===
+		//入庫の場合の、正常系テスト
+		//更新前の在庫と履歴件数を取得
+		Item beforeItem = service.findByIdItem(1);
+		int beforeHistoryCount = service.findHistoriesByItemId(1).size();
+		//出力
+		System.out.println("[入庫前] stock=" + beforeItem.getStock() + ", 履歴件数=" + beforeHistoryCount);
+
+		//入庫をテスト実行（ID=1 に +5）
+		service.updateStock(1, "入庫", 5, "Serviceのテスト：入庫");
+
+		//更新後の在庫と履歴を取得
+		Item afterItem = service.findByIdItem(1);
+		List<StockHistory> afterHistories = service.findHistoriesByItemId(1);
+		//出力
+		System.out.println("[入庫後] stock=" + afterItem.getStock() + ", 履歴件数=" + afterHistories.size());
+		System.out.println("[最新履歴] " + afterHistories.get(0).getChangeType() + " " + afterHistories.get(0).getQuantity()
+				+ " (" + afterHistories.get(0).getReason() + ")");
+
+		//出庫の場合の、正常系テスト
+		//出庫前の在庫と履歴件数を取得
+		Item beforeOut = service.findByIdItem(1);
+		int beforeOutHistoryCount = service.findHistoriesByItemId(1).size();
+		//出力
+		System.out.println("[出庫前] stock=" + beforeOut.getStock() + ", 履歴件数=" + beforeOutHistoryCount);
+
+		//出庫をテスト実行（ID=1 から -3）
+		service.updateStock(1, "出庫", 3, "Serviceのテスト：出庫");
+
+		//出庫後の在庫と履歴を取得
+		Item afterOut = service.findByIdItem(1);
+		List<StockHistory> afterOutHistories = service.findHistoriesByItemId(1);
+		//出力
+		System.out.println("[出庫後] stock=" + afterOut.getStock() + ", 履歴件数=" + afterOutHistories.size());
+		System.out.println("[最新履歴] " + afterOutHistories.get(0).getChangeType() + " "
+				+ afterOutHistories.get(0).getQuantity() + " (" + afterOutHistories.get(0).getReason() + ")");
+
+		//異常系のテスト【在庫不足】
+		service.updateStock(1, "出庫", 999, "異常系テスト：在庫不足");
+
+		//異常系のテスト【存在しないID】
+		service.updateStock(999999, "入庫", 1, "異常系テスト：存在しないID");
+
+		//異常系のテスト【不正な増減数（quantity）】
+		//quantityが0の時
+		service.updateStock(1, "入庫", 0, "異常系テスト：増減0");
+		//quantityが負の数の時
+		service.updateStock(1, "入庫", -1, "異常系テスト：負の数");
+		//quantityがnullの時
+		service.updateStock(1, "入庫", null, "異常系テスト：増減値null");
+
+		//異常系のテスト【存在しない区分】
+		service.updateStock(1, "返品", 1, "異常系テスト：存在しない区分");
+
+		//=== 登録→更新→削除のテスト ===
+		Item newItem = new Item();
+		//テストデータのセット
+		newItem.setName("Serviceテスト用");
+		newItem.setStock(10);
+		newItem.setLocation("保管場所：テスト用");
+		newItem.setNote("Serviceのテスト用：登録");
+		//登録実行
+		service.insertItem(newItem);
+		//確認用出力
+		System.out.println("[登録テスト後のID]：" + newItem.getId());
+
+		//テストデータの更新
+		newItem.setLocation("更新テスト保管場所");
+		newItem.setStock(20);
+		//更新実行
+		service.updateItem(newItem);
+		//確認用出力
+		System.out.println("[更新テスト後のID]：" + service.findByIdItem(newItem.getId()).getId());
+		System.out.println("[更新テスト後のLocation] " + service.findByIdItem(newItem.getId()).getLocation());
+		System.out.println("[更新テスト後のstock] " + service.findByIdItem(newItem.getId()).getStock());
+		//削除
+		service.deleteItem(newItem.getId());
+		//確認用出力
+		System.out.println("削除テスト後：" + service.findByIdItem(newItem.getId()));
+
+	}
 
 }
