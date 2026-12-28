@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title th:text="${itemForm.id == null} ? '備品登録' : '備品編集'">備品フォーム</title>
+</head>
+<body>
+<!-- 見出し（h1）：タイトルと同じく新規か編集中かを分かりやすく表示する -->
+	<h1 th:text="${itemForm.id == null} ? '備品登録' : '備品編集'"></h1>
+
+<!-- フラッシュメッセージ -->
+	<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
+
+<!-- フォーム開始：itemForm をバインドし、新規(/items/save)と編集(/items/{id}/edit)で送信先を変える -->
+	<form th:object="${itemForm}" method="post" 
+		th:action="${itemForm.id == null} ? @{/items/save} : @{/items/{id}/edit(id=${itemForm.id})}">
+		<!-- エラーがあれば表示する -->
+		<div th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" style="color: red;"></div>
+		
+		<!-- 編集用のID -->
+			<input type="hidden" th:if="*{id != null}" th:field="*{id}">
+		<!-- 各項目入力 -->
+		<!-- 備品名 -->
+		<div>
+			<label for="name">備品名</label>
+			<input type="text" th:field="*{name}">
+			<div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" 
+				style="color: red;"></div>
+		</div>
+		
+		<!-- 在庫数 -->
+		<div>
+			<label for="stock">在庫数</label>
+			<input type="number" th:field="*{stock}" min="0">
+			<div th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}" 
+				style="color: red;"></div>
+		</div>
+		
+		<!-- 保管場所 -->
+		<div>
+			<label for="location">保管場所</label>
+			<input type="text" th:field="*{location}">
+			<div th:if="${#fields.hasErrors('location')}" th:errors="*{location}" 
+				style="color: red;"></div>
+		</div>
+		
+		<!-- 備考 -->
+		<div>
+			<label for="note">備考</label>
+			<textarea th:field="*{note}" rows="4"></textarea>
+			<div th:if="${#fields.hasErrors('note')}" th:errors="*{note}" 
+				style="color: red;"></div>
+		</div>
+		
+		<!-- 登録ボタンと戻るリンク -->
+		<button type="submit" th:text="${itemForm.id == null} ? '登録' : '更新'">保存</button>
+		<a th:href="@{/items}">一覧へ戻る</a>
+	</form>
+</body>
+</html>

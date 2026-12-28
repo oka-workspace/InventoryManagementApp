@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>備品・在庫 管理システム</title>
+</head>
+<body>
+	<h1>備品・在庫 管理システム</h1>
+	<!-- フラッシュメッセージ領域 -->
+	<p th:if="${message}" th:text="${message}" 
+		style="color: blue;">完了メッセージ</p>
+		
+	<p th:if="${errorMessage}" th:text="${errorMessage}" 
+		style="color: red;">エラーメッセージ</p>
+		
+	<!-- 画面見出しと「新規登録」リンク（GET /items/new へ遷移する導線） -->
+	<a th:href="@{/items/new}">新規登録</a>
+	<!-- 検索フォーム：GET /items で keyword（未入力OK）と lowStockOnly（チェックボックス）を送る -->
+	<h3>備品・在庫検索</h3>
+	<form th:action="@{/items}" method="get">
+		<input type="text" name="keyword" th:value="${keyword}">
+		  <input type="checkbox" name="lowStockOnly" value="true" th:checked="${lowStockOnly}">在庫少のみ
+		<button>検索</button>
+	</form>
+<!-- 1. 空リストガード：items が空または null のときだけ表示する -->
+	<p th:if="${#lists.isEmpty(items)}">備品がありません。</p>
+<!-- 2. テーブル開始：items に1件以上あるときだけ表を出す -->
+	<table border="1" th:if="${!#lists.isEmpty(items)}">
+	<!-- 3. ヘッダー行：列の見出しを並べる -->
+		<thead>
+			<tr>
+				<th>ID</th><th>備品名</th><th>在庫数</th><th>保管場所</th><th>備考</th><th>詳細</th>
+			</tr>
+		</thead>
+		<!-- 4. 繰り返し行：items を1件ずつ item として取り出す -->
+		<tbody>
+			<tr th:each="item : ${items}">
+			<!-- 5. 各セル：Item のプロパティを順番に表示する -->
+				<td th:text="${item.id}">- ID：</td>
+				<td th:text="${item.name}">- 備品名：</td>
+				<td th:text="${item.stock}">- 在庫数：</td>
+				<td th:text="${item.location}">- 保管場所：</td>
+				<td th:text="${item.note}">- 備考：</td>
+				<td><a th:href="@{/items/{id}(id=${item.id})}">詳細</a></td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>

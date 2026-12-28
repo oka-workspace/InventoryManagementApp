@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title th:text="${item.name} + ' - 詳細'">備品詳細</title>
+</head>
+<body>
+
+	<!-- フラッシュメッセージ -->
+	<p th:if="${message}" th:text="${message}" style="color: blue;"></p>
+	<p th:if="${errorMessage}" th:text="${errorMessage}"
+		style="color: red;"></p>
+
+	<!-- 備品の基本情報を表示 -->
+	<dl>
+		<dt>【ID】</dt>
+		<dd th:text="${item.id}"></dd>
+		<dt>【備品名】</dt>
+		<dd th:text="${item.name}"></dd>
+		<dt>【在庫数】</dt>
+		<dd th:text="${item.stock}"></dd>
+		<dt>【保管場所】</dt>
+		<dd th:text="${item.location}"></dd>
+		<dt>【備考】</dt>
+		<dd th:text="${item.note}"></dd>
+	</dl>
+	<!-- 画面遷移リンク・削除フォーム -->
+	<a th:href="@{/items}">一覧へ戻る</a>
+	<a th:href="@{/items/{id}/edit(id=${item.id})}">編集</a>
+	<form th:action="@{/items/{id}/delete(id=${item.id})}" method="post"
+		onsubmit="return confirm('本当に削除しますか？');">
+		<button type="submit">削除</button>
+	</form>
+	<!-- 6. 入出庫フォーム：POST /items/{id}/stock に changeType・quantity・reason を送る -->
+	<form th:action="@{/items/{id}/stock(id=${item.id})}" method="post">
+		<select name="changeType">
+			<option value="入庫">入庫</option>
+			<option value="出庫">出庫</option>
+		</select> 
+		数量：<input type="number" name="quantity" min="1" required>
+		理由：<input type="text" name="reason">
+		<button type="submit">入出庫</button>
+	</form>
+
+	<!-- 入出庫履歴テーブル -->
+	<!-- 履歴が空のときのメッセージ -->
+	<!-- ヒント：<p th:if="${#lists.isEmpty(histories)}">履歴はありません。</p> -->
+	<p th:if="${#lists.isEmpty(histories)}">履歴はありません。</p>
+	<!-- 履歴テーブル -->
+	<p>入出庫履歴一覧</p>
+	<table border="1" th:if="${!#lists.isEmpty(histories)}">
+		<thead>
+			<tr>
+				<th>日時</th>
+				<th>種別</th>
+				<th>数量</th>
+				<th>理由</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="h : ${histories}">
+				<td th:text="${h.operatedAt}"></td>
+				<td th:text="${h.changeType}"></td>
+				<td th:text="${h.quantity}"></td>
+				<td th:text="${h.reason}"></td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>
