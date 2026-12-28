@@ -16,7 +16,9 @@ public class ItemHelper {
 			return null;
 		}
 		Item item = new Item();
-		item.setId(form.getId());
+		if (form.getId() != null) {
+			item.setId(form.getId());
+		}
 		item.setName(form.getName());
 		item.setStock(form.getStock());
 		item.setLocation(form.getLocation());
