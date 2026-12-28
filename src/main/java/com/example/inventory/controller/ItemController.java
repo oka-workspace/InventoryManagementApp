@@ -16,6 +16,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.inventory.entity.Item;
 import com.example.inventory.entity.StockHistory;
+import com.example.inventory.form.ItemForm;
+import com.example.inventory.helper.ItemHelper;
 import com.example.inventory.service.ItemService;
 
 import lombok.RequiredArgsConstructor;
@@ -48,20 +50,22 @@ public class ItemController {
 	@GetMapping("/new")
 	public String newForm(Model model) {
 		//空のItemインスタンスをモデルに格納
-		model.addAttribute("item", new Item());
+		model.addAttribute("itemForm", new ItemForm());
 		//ビュー名を返す
 		return "items/form";
 	}
 
 	//登録実行
 	@PostMapping("/save")
-	public String create(@Validated @ModelAttribute Item item,
+	public String create(@Validated @ModelAttribute ItemForm form,
 			BindingResult bindingResult,
 			RedirectAttributes attributes) {
 		//入力不備があったら、入力画面に戻る
 		if (bindingResult.hasErrors()) {
 			return "items/form";
 		}
+		//ヘルパークラスでItemに変換
+		Item item = ItemHelper.toEntity(form);
 		//Service層に渡して登録する
 		itemService.insertItem(item);
 		//フラッシュメッセージ
@@ -100,23 +104,27 @@ public class ItemController {
 			attributes.addFlashAttribute("errorMessage", "指定された備品が見つかりません。");
 			return "redirect:/items";
 		}
+		//ヘルパークラスでformに変換
+		ItemForm form = ItemHelper.toForm(item);
 		//モデルに格納
-		model.addAttribute("item", item);
+		model.addAttribute("itemForm", form);
 		return "items/form";
 	}
 
 	//更新の実行
 	@PostMapping("/{id}/edit")
 	public String update(@PathVariable Integer id,
-			@Validated @ModelAttribute Item item,
+			@Validated @ModelAttribute ItemForm form,
 			BindingResult bindingResult,
 			RedirectAttributes attributes) {
 		//エンティティにIDをセットする
-		item.setId(id);
+		form.setId(id);
 		//バリデーション
 		if (bindingResult.hasErrors()) {
 			return "items/form";
 		}
+		//ヘルパークラスでItemに変換
+		Item item = ItemHelper.toEntity(form);
 		//Service層で更新処理をする
 		itemService.updateItem(item);
 		//更新完了メッセージ
