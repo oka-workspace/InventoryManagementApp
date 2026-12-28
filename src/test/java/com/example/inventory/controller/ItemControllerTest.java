@@ -63,7 +63,8 @@ public class ItemControllerTest {
 		@Test
 		void save_validationError_doesNotCallService() throws Exception {
 			//空文字、未入力のパラメーターをつけて送る
-			mockMvc.perform(post("/items/save").param("name", "")).andExpect(status().is3xxRedirection());
+			mockMvc.perform(post("/items/save").param("name", "")).andExpect(status().isOk())
+					.andExpect(view().name("items/form")).andExpect(model().hasErrors());
 			verifyNoInteractions(itemService);
 		}
 }
